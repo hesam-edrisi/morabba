@@ -1,4 +1,5 @@
 import { Hono } from 'hono'
+import { cors } from 'hono/cors'
 
 import { bag, products } from '../content'
 import { PROMOS, resolve, totals, type Line } from '../lib/pricing'
@@ -27,6 +28,10 @@ const STOCK: Record<string, number> = Object.fromEntries(products.map((p) => [p.
 STOCK['sanguinelle'] = 4
 STOCK['caponata'] = 0
 STOCK['gelsi-neri'] = 5
+
+// The GitHub Pages build (https://hesam-edrisi.github.io/morabba/) calls this Worker
+// cross-origin. Same-origin callers (Freebuff Sites, local dev) are not changed.
+app.use('/api/*', cors({ origin: 'https://hesam-edrisi.github.io', allowMethods: ['GET', 'POST', 'OPTIONS'], allowHeaders: ['content-type'], maxAge: 600 }))
 
 app.get('/api/health', (c) => c.json({ ok: true }))
 

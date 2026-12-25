@@ -58,9 +58,12 @@ function Shell() {
   )
 }
 
+// '/' on Freebuff Sites, '/morabba/' on GitHub Pages (set with --base at build).
+const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'
+
 export function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <MotionConfig reducedMotion="user">
         <StoreProvider>
           <Shell />
