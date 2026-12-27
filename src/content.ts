@@ -17,6 +17,8 @@ export const brand = {
   founded: 1961,
 }
 
+export type Lang = 'en' | 'fa'
+
 export type Currency = 'EUR' | 'USD'
 export const currencies: { id: Currency; symbol: string; label: string; rate: number }[] = [
   { id: 'EUR', symbol: '€', label: 'Prices in euro', rate: 1 },
@@ -568,3 +570,77 @@ export const notFound = {
   body: 'The page you were looking for is not here. Perhaps it was eaten.',
   cta: 'Back to the farm',
 }
+
+/** Interface strings used by the components, outside the page copy. */
+export const ui = {
+  skipToContent: 'Skip to content',
+  menu: 'Menu',
+  mainNav: 'Main',
+  closeMenu: 'Close menu',
+  home: 'Home',
+  homeNote: 'Back to the hill',
+  openBag: (n: number) => `Open bag, ${n} ${n === 1 ? 'item' : 'items'}`,
+  closeBag: 'Close bag',
+  reviewCheckout: 'Review and check out',
+  dismiss: 'Dismiss',
+  quantityOf: (name: string) => `Quantity of ${name}`,
+  removeItem: (name: string) => `Remove ${name}`,
+  decreaseQty: 'Decrease quantity',
+  increaseQty: 'Increase quantity',
+  currency: 'Currency',
+  language: 'Language',
+  languageEn: 'English',
+  languageFa: 'فارسی',
+  featuredJars: 'Featured jars',
+  showing: (name: string, kind: string, i: number, n: number) => `Showing ${name}, ${kind}. ${i} of ${n}.`,
+  viewProduct: 'View product',
+  showProduct: (name: string) => `Show ${name}`,
+  soldOut: 'Sold out',
+  onlyLeft: (n: number) => `Only ${n} left`,
+  addToBag: (name: string) => `Add ${name} to bag`,
+  soldOutAria: (name: string) => `${name} is sold out`,
+  addedToast: (name: string) => `${name} added to your bag`,
+  addedQtyToast: (qty: number, name: string) => `${qty} × ${name} added to your bag`,
+  min: (n: number) => `${n} min`,
+  serves: (n: number) => `Serves ${n}`,
+  courses: { Starter: 'Starter', Main: 'Main', Sweet: 'Sweet' } as Record<string, string>,
+  shelf: 'Shelf',
+  clearSearch: 'Clear search',
+  products: (n: number) => `${n} ${n === 1 ? 'product' : 'products'}`,
+  checkingStock: '· checking stock…',
+  larder: 'The larder',
+  viewBag: 'View your bag',
+  season: 'Season',
+  nextBatch: 'The next batch is in the pan.',
+  keepShopping: 'Keep shopping',
+  items: 'Items',
+  collectNote: 'Collect from the farm kitchen, Saturdays 9–12.',
+  collectAtFarm: 'Collect at the farm',
+  removePromo: 'Remove promo code',
+  itemsCount: (n: number) => `${n} items`,
+  confirmationTo: (email: string) => `Confirmation to ${email}`,
+  orderTitle: (ref: string) => `Order ${ref}`,
+  orderNotFound: 'Order not found',
+  orderConfirmed: (ref: string) => `Order ${ref} confirmed`,
+  yearOnHill: 'The year on the hill',
+  visit: 'Visit',
+  shopLarder: 'Shop the larder',
+  visitSubject: 'Visiting the farm',
+  allCourses: 'All courses',
+  tryAnotherCourse: 'Try another course.',
+  recipeNotFound: 'We could not find that recipe.',
+  allRecipes: 'All recipes',
+  ingredients: 'Ingredients',
+  method: 'Method',
+  tickSteps: 'Tick each step as you go.',
+  add: 'Add',
+  notFoundTitle: 'Not found',
+  promoLabels: { CEDRINA10: '10% off your order', BENVENUTO: '15% off your first order' } as Record<string, string>,
+  altFarmHill: 'Stone terraces of citrus and olive trees above the sea at sunset',
+  altHarvestHands: 'Hands picking a lemon into a wicker basket',
+  altKitchenJars: 'Rows of freshly filled jars cooling on the farmhouse kitchen table',
+}
+
+/** The English bundle. The Persian bundle in content.fa.ts has the same shape. */
+export const content = { brand, currencies, nav, categories, products, heroOrder, recipes, recipesPage, home, farm, shop, productPage, bag, order, footer, notFound, ui }
+export type Content = typeof content

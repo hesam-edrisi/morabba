@@ -135,3 +135,22 @@
 /* Hover and pressed variants that the style guide can pin with data-force. */
 @custom-variant hov (&:hover:not(:disabled), &[data-force~='hover']);
 @custom-variant press (&:active:not(:disabled), &[data-force~='pressed']);
+
+/* Persian: Vazirmatn instead of the Latin faces. Arabic script must not be
+   letter-spaced, does not take italics, and needs more line height. */
+html[lang='fa'] {
+  --font-sans: 'Vazirmatn', 'DM Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-serif: 'Vazirmatn', 'Playfair Display', ui-serif, Georgia, serif;
+}
+html[lang='fa'] :where(*, *::before, *::after) {
+  letter-spacing: 0 !important;
+}
+html[lang='fa'] :where(.italic, em, i) {
+  font-style: normal;
+}
+html[lang='fa'] .font-serif:not(.jar-label) {
+  line-height: 1.5;
+}
+html[lang='fa'] .font-serif.jar-label {
+  line-height: 1.15;
+}

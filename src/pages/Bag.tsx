@@ -5,21 +5,23 @@ import { Link, useNavigate, useParams } from 'react-router'
 
 import { JarTile } from '../components/Cards'
 import { Button, Container, Crumb, EmptyState, IconButton, Input, Notice, OptionCard, QtyStepper, Select, Textarea } from '../components/ui'
-import { bag as copy, order as orderCopy } from '../content'
 import { post } from '../lib/api'
+import { apiError, useContent, useLang } from '../lib/i18n'
 import { PROMOS } from '../lib/pricing'
 import { useStore } from '../lib/store'
 import { useTitle } from '../lib/title'
 
 type Contact = { name: string; email: string; address: string; city: string; postcode: string; country: string; note: string }
-const blank: Contact = { name: '', email: '', address: '', city: '', postcode: '', country: 'Italy', note: '' }
+const blank = (country: string): Contact => ({ name: '', email: '', address: '', city: '', postcode: '', country, note: '' })
 
 export function Bag() {
-  useTitle('Your bag')
+  const { bag: copy, ui } = useContent()
+  const { lang } = useLang()
+  useTitle(copy.title)
   const store = useStore()
   const { summary, setQty, remove, format, shipping, setShipping, promo, setPromo, lines } = store
   const navigate = useNavigate()
-  const [contact, setContact] = useState<Contact>(blank)
+  const [contact, setContact] = useState<Contact>(() => blank(copy.countries[0]))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState('')
   const [sending, setSending] = useState(false)
@@ -66,8 +68,8 @@ export function Bag() {
       createdAt: new Date().toISOString(),
       name: contact.name,
       email: contact.email,
-      address: shipping === 'pickup' ? 'Collect at the farm' : `${contact.address}, ${contact.postcode} ${contact.city}, ${contact.country}`,
-      shipping: summary.option.label,
+      address: shipping === 'pickup' ? ui.collectAtFarm : `${contact.address}, ${contact.postcode} ${contact.city}, ${contact.country}`,
+      shipping: copy.shippingOptions.find((o) => o.id === shipping)?.label ?? summary.option.label,
       total: summary.total,
       currency: store.currency,
       items: summary.items.map((i) => ({ name: i.product.name, size: i.sizeInfo.label, qty: i.qty })),
@@ -94,13 +96,13 @@ export function Bag() {
 
   return (
     <Container className="pb-28 pt-8">
-      <Crumb to="/shop">Keep shopping</Crumb>
+      <Crumb to="/shop">{ui.keepShopping}</Crumb>
       <h1 className="mt-4 font-serif text-[52px] leading-none text-wine md:text-[68px]">{copy.title}</h1>
       <form onSubmit={placeOrder} noValidate className="mt-10 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
         <div className="flex flex-col gap-12">
           <section aria-labelledby="lines-h">
             <h2 id="lines-h" className="sr-only">
-              Items
+              {ui.items}
             </h2>
             <ul className="divide-y divide-line border-y border-line">
               {summary.items.map((i) => (
@@ -116,9 +118,9 @@ export function Bag() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <QtyStepper size="sm" label={`Quantity of ${i.product.name}`} value={i.qty} onChange={(n) => setQty(i.slug, i.size, n)} />
-                      <p className="w-20 text-right font-semibold tabular-nums text-wine">{format(i.lineTotal)}</p>
-                      <IconButton label={`Remove ${i.product.name}`} tone="cream" onClick={() => remove(i.slug, i.size)}>
+                      <QtyStepper size="sm" label={ui.quantityOf(i.product.name)} value={i.qty} onChange={(n) => setQty(i.slug, i.size, n)} />
+                      <p className="w-20 text-end font-semibold tabular-nums text-wine">{format(i.lineTotal)}</p>
+                      <IconButton label={ui.removeItem(i.product.name)} tone="cream" onClick={() => remove(i.slug, i.size)}>
                         <Trash2 className="size-4" aria-hidden />
                       </IconButton>
                     </div>
@@ -182,7 +184,7 @@ export function Bag() {
             <h2 id="sum-h" className="font-serif text-[30px]">
               {copy.summary}
             </h2>
-            <p className="mt-4 text-[14px] text-on-dark-muted">{pickup ? 'Collect from the farm kitchen, Saturdays 9–12.' : left > 0 ? copy.freeNote(format(left)) : copy.freeDone}</p>
+            <p className="mt-4 text-[14px] text-on-dark-muted">{pickup ? ui.collectNote : left > 0 ? copy.freeNote(format(left)) : copy.freeDone}</p>
             <dl className="mt-6 flex flex-col gap-3 border-t border-on-dark/20 pt-6 text-[15px]">
               <div className="flex justify-between">
                 <dt className="text-on-dark-muted">
@@ -212,9 +214,9 @@ export function Bag() {
               {promo ? (
                 <div className="flex items-center justify-between rounded-control bg-maroon-deep/40 py-1 pl-4 pr-1">
                   <span className="flex items-center gap-2 text-[14px] font-semibold">
-                    <Tag className="size-4 text-flame" aria-hidden /> {promo}: {PROMOS[promo]?.label}
+                    <Tag className="size-4 text-flame" aria-hidden /> {promo}: {ui.promoLabels[promo] ?? PROMOS[promo]?.label}
                   </span>
-                  <IconButton label="Remove promo code" tone="dark" onClick={() => setPromo(null)}>
+                  <IconButton label={ui.removePromo} tone="dark" onClick={() => setPromo(null)}>
                     <X className="size-4" aria-hidden />
                   </IconButton>
                 </div>
@@ -224,7 +226,7 @@ export function Bag() {
             </div>
 
             <div ref={errorRef} tabIndex={-1} className="mt-6 outline-none">
-              {formError && <Notice tone="error">{formError}</Notice>}
+              {formError && <Notice tone="error">{apiError(formError, lang)}</Notice>}
             </div>
             <Button type="submit" size="lg" variant="cream" loading={sending} className="mt-4 w-full">
               <Lock className="size-4" aria-hidden /> {copy.place} · {format(summary.total)}
@@ -240,6 +242,8 @@ export function Bag() {
 // The promo field lives inside the checkout form, so it submits on its own
 // button rather than nesting a form.
 function PromoForm({ code, setCode, state, onApply }: { code: string; setCode: (v: string) => void; state: { s: string; msg?: string }; onApply: () => void }) {
+  const { bag: copy } = useContent()
+  const { lang } = useLang()
   return (
     <div>
       <label htmlFor="promo" className="text-[13px] font-semibold">
@@ -267,7 +271,7 @@ function PromoForm({ code, setCode, state, onApply }: { code: string; setCode: (
       </div>
       {state.s === 'error' && (
         <p id="promo-err" role="alert" className="mt-2 text-[13px] font-semibold text-[#ffc2ab]">
-          {state.msg}
+          {apiError(state.msg ?? '', lang)}
         </p>
       )}
     </div>
@@ -276,6 +280,8 @@ function PromoForm({ code, setCode, state, onApply }: { code: string; setCode: (
 
 function OrderHistory() {
   const { orders, format } = useStore()
+  const { order: orderCopy, ui } = useContent()
+  const { lang } = useLang()
   if (!orders.length) return null
   return (
     <section className="mt-16">
@@ -286,7 +292,7 @@ function OrderHistory() {
             <Link to={`/order/${o.reference}`} className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-3 hover:text-flame-text">
               <span className="font-semibold text-wine">{o.reference}</span>
               <span className="text-[14px] text-muted">
-                {new Date(o.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {o.items.reduce((n, i) => n + i.qty, 0)} items · {format(o.total)}
+                {new Date(o.createdAt).toLocaleDateString(lang === 'fa' ? 'fa-IR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {ui.itemsCount(o.items.reduce((n, i) => n + i.qty, 0))} · {format(o.total)}
               </span>
             </Link>
           </li>
@@ -298,16 +304,17 @@ function OrderHistory() {
 
 export function OrderConfirmed() {
   const { reference } = useParams()
+  const { order: orderCopy, ui } = useContent()
   const { orders } = useStore()
   const o = orders.find((x) => x.reference === reference)
-  useTitle(o ? `Order ${o.reference}` : 'Order not found')
+  useTitle(o ? ui.orderTitle(o.reference) : ui.orderNotFound)
   return (
     <Container className="flex min-h-[70vh] flex-col items-center justify-center py-24 text-center">
       {o ? (
         <>
           <p className="font-serif text-[96px] italic leading-none text-flame-text md:text-[140px]">{orderCopy.title}</p>
           <p className="mt-6 max-w-lg text-[17px] text-muted">{orderCopy.body}</p>
-          <div className="mt-10 w-full max-w-md rounded-card bg-paper p-6 text-left shadow-card">
+          <div className="mt-10 w-full max-w-md rounded-card bg-paper p-6 text-start shadow-card">
             <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-flame-text">{orderCopy.reference}</p>
             <p className="mt-1 font-serif text-[30px] text-wine">{o.reference}</p>
             <ul className="mt-4 divide-y divide-line border-y border-line text-[15px]">
@@ -323,13 +330,13 @@ export function OrderConfirmed() {
             <p className="mt-4 text-[14px] text-muted">
               {o.shipping} · {o.address}
             </p>
-            <p className="mt-1 text-[14px] text-muted">Confirmation to {o.email}</p>
+            <p className="mt-1 text-[14px] text-muted">{ui.confirmationTo(o.email)}</p>
           </div>
         </>
       ) : (
         <h1 className="font-serif text-[40px] text-wine">{orderCopy.missing}</h1>
       )}
-      {o && <h1 className="sr-only">Order {o.reference} confirmed</h1>}
+      {o && <h1 className="sr-only">{ui.orderConfirmed(o.reference)}</h1>}
       <div className="mt-10">
         <Button to="/shop">{orderCopy.again}</Button>
       </div>

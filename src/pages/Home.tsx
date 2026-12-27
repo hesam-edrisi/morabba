@@ -6,7 +6,8 @@ import { Link } from 'react-router'
 import { JarTile, ProductCard, RecipeCard } from '../components/Cards'
 import { HeroCarousel } from '../components/HeroCarousel'
 import { Button, Container, Eyebrow, SectionHeading, Sprig } from '../components/ui'
-import { categories, home, img, products, recipes } from '../content'
+import { img } from '../content'
+import { useContent } from '../lib/i18n'
 import { useStock } from '../lib/stock'
 import { useTitle } from '../lib/title'
 
@@ -14,6 +15,7 @@ const rise = { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 }
 
 export function Home() {
   useTitle()
+  const { categories, home, products, recipes, ui } = useContent()
   const stock = useStock()
   const next = useRef<HTMLDivElement>(null)
   const best = ['smeraldo', 'gelsi-neri', 'pesto-rosso', 'arance-a-fette'].map((s) => products.find((p) => p.slug === s)!)
@@ -41,7 +43,7 @@ export function Home() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeading eyebrow={home.bestsellers.eyebrow} title={home.bestsellers.title} />
             <Button to="/shop" variant="outline">
-              {home.bestsellers.cta} <ArrowRight className="size-4" aria-hidden />
+              {home.bestsellers.cta} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
             </Button>
           </div>
           <div className="mt-14 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -70,7 +72,7 @@ export function Home() {
                         <p className="text-muted">{c.blurb}</p>
                       </div>
                       <span aria-hidden className="grid size-12 place-items-center rounded-full border-[1.5px] border-wine text-wine transition-colors group-hover:bg-wine group-hover:text-on-dark">
-                        <ArrowRight className="size-5" />
+                        <ArrowRight className="size-5 rtl:-scale-x-100" />
                       </span>
                     </div>
                   </Link>
@@ -83,14 +85,14 @@ export function Home() {
 
       <section className="on-dark bg-maroon-deep text-on-dark">
         <div className="grid md:grid-cols-2">
-          <img src={img('farm-hill')} alt="Stone terraces of citrus and olive trees above the sea at sunset" loading="lazy" className="h-[420px] w-full object-cover md:h-full md:min-h-[640px]" />
+          <img src={img('farm-hill')} alt={ui.altFarmHill} loading="lazy" className="h-[420px] w-full object-cover md:h-full md:min-h-[640px]" />
           <div className="flex flex-col justify-center px-4 py-20 md:px-16 lg:px-24">
             <SectionHeading eyebrow={home.story.eyebrow} title={home.story.title} dark>
               <p>{home.story.body}</p>
             </SectionHeading>
             <div className="mt-10">
               <Button to="/farm" variant="ghost">
-                {home.story.cta} <ArrowRight className="size-4" aria-hidden />
+                {home.story.cta} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </Button>
             </div>
           </div>
@@ -102,7 +104,7 @@ export function Home() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeading eyebrow={home.recipes.eyebrow} title={home.recipes.title} />
             <Button to="/recipes" variant="outline">
-              {home.recipes.cta} <ArrowRight className="size-4" aria-hidden />
+              {home.recipes.cta} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
             </Button>
           </div>
           <div className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">

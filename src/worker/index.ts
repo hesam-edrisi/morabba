@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 
 import { bag, products } from '../content'
+import { contentFa } from '../content.fa'
 import { PROMOS, resolve, totals, type Line } from '../lib/pricing'
 
 // The Worker in front of the shop. Stock, promo codes, orders and the
@@ -12,6 +13,8 @@ type Env = { ASSETS: Fetcher }
 const app = new Hono<{ Bindings: Env }>()
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+// The bag page sends country names in the active language.
+const COUNTRIES = new Set([...bag.countries, ...contentFa.bag.countries])
 type Body = Record<string, unknown>
 const read = async (req: Request): Promise<Body> => {
   try {
@@ -56,7 +59,7 @@ app.post('/api/order', async (c) => {
   if (!pickup && str(contact, 'address').length < 4) fields.address = 'Enter a street address.'
   if (!pickup && str(contact, 'city').length < 2) fields.city = 'Enter a town or city.'
   if (!pickup && !/^[A-Za-z0-9 -]{3,10}$/.test(str(contact, 'postcode'))) fields.postcode = 'Enter a valid postcode.'
-  if (!bag.countries.includes(str(contact, 'country'))) fields.country = 'Choose a country we ship to.'
+  if (!COUNTRIES.has(str(contact, 'country'))) fields.country = 'Choose a country we ship to.'
   if (!bag.shippingOptions.some((o) => o.id === shipping)) fields.shipping = 'Choose a delivery option.'
 
   const raw = Array.isArray(b.items) ? b.items : []

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { currencies, type Currency, type Product } from '../content'
+import { useLang } from './i18n'
 import { usePersistent } from './persist'
 import { MAX_QTY, totals, type Line } from './pricing'
 
@@ -63,6 +64,7 @@ export function formatPrice(eur: number, currency: Currency) {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const { t } = useLang()
   const [lines, setLines] = usePersistent<Line[]>('cedrina-bag', [], isLines)
   const [currency, setCurrency] = usePersistent<Currency>('cedrina-currency', 'EUR', isCurrency)
   const [shipping, setShipping] = usePersistent<string>('cedrina-shipping', 'standard', isString)
@@ -101,7 +103,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => setLines([]), [setLines])
   const addOrder = useCallback((o: Order) => setOrders((os) => [o, ...os].slice(0, 20)), [setOrders])
   const format = useCallback((eur: number) => formatPrice(eur, currency), [currency])
-  const summary = useMemo(() => totals(lines, shipping, promo), [lines, shipping, promo])
+  const summary = useMemo(() => totals(lines, shipping, promo, t.products), [lines, shipping, promo, t.products])
 
   const value = useMemo<Store>(
     () => ({ lines, add, setQty, remove, clear, shipping, setShipping, promo, setPromo, summary, currency, setCurrency, format, orders, addOrder, bagOpen, setBagOpen, menuOpen, setMenuOpen, toasts, toast, dismiss }),

@@ -15,9 +15,9 @@ export const PROMOS: Record<string, { percent: number; label: string }> = {
 export const productBySlug = (slug: string): Product | undefined => products.find((p) => p.slug === slug)
 export const sizeOf = (p: Product, id: string): Size | undefined => p.sizes.find((s) => s.id === id)
 
-export function resolve(lines: Line[]) {
+export function resolve(lines: Line[], list: Product[] = products) {
   return lines.flatMap((l) => {
-    const product = productBySlug(l.slug)
+    const product = list.find((p) => p.slug === l.slug)
     const size = product && sizeOf(product, l.size)
     if (!product || !size) return []
     const qty = Math.max(1, Math.min(MAX_QTY, Math.round(l.qty)))
@@ -25,8 +25,8 @@ export function resolve(lines: Line[]) {
   })
 }
 
-export function totals(lines: Line[], shippingId: string, promoCode: string | null) {
-  const items = resolve(lines)
+export function totals(lines: Line[], shippingId: string, promoCode: string | null, list: Product[] = products) {
+  const items = resolve(lines, list)
   const subtotal = round(items.reduce((n, i) => n + i.lineTotal, 0))
   const promo = promoCode ? PROMOS[promoCode] : undefined
   const discount = promo ? round((subtotal * promo.percent) / 100) : 0
