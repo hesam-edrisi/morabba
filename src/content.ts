@@ -17,7 +17,7 @@ export const brand = {
   founded: 1961,
 }
 
-export type Lang = 'en' | 'fa'
+export type Lang = 'en' | 'fa' | 'ar' | 'fr'
 
 export type Currency = 'EUR' | 'USD'
 export const currencies: { id: Currency; symbol: string; label: string; rate: number }[] = [
@@ -591,6 +591,8 @@ export const ui = {
   language: 'Language',
   languageEn: 'English',
   languageFa: 'فارسی',
+  languageAr: 'العربية',
+  languageFr: 'Français',
   featuredJars: 'Featured jars',
   showing: (name: string, kind: string, i: number, n: number) => `Showing ${name}, ${kind}. ${i} of ${n}.`,
   viewProduct: 'View product',
@@ -641,6 +643,6 @@ export const ui = {
   altKitchenJars: 'Rows of freshly filled jars cooling on the farmhouse kitchen table',
 }
 
-/** The English bundle. The Persian bundle in content.fa.ts has the same shape. */
+/** The English bundle. The fa, ar and fr bundles have the same shape. */
 export const content = { brand, currencies, nav, categories, products, heroOrder, recipes, recipesPage, home, farm, shop, productPage, bag, order, footer, notFound, ui }
 export type Content = typeof content

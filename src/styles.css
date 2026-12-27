@@ -154,3 +154,21 @@ html[lang='fa'] .font-serif:not(.jar-label) {
 html[lang='fa'] .font-serif.jar-label {
   line-height: 1.15;
 }
+
+/* Arabic: same rules as Persian, with Cairo as the Arabic face. */
+html[lang='ar'] {
+  --font-sans: 'Cairo', 'DM Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-serif: 'Cairo', 'Playfair Display', ui-serif, Georgia, serif;
+}
+html[lang='ar'] :where(*, *::before, *::after) {
+  letter-spacing: 0 !important;
+}
+html[lang='ar'] :where(.italic, em, i) {
+  font-style: normal;
+}
+html[lang='ar'] .font-serif:not(.jar-label) {
+  line-height: 1.6;
+}
+html[lang='ar'] .font-serif.jar-label {
+  line-height: 1.15;
+}

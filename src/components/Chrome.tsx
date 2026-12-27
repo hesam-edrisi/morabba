@@ -7,7 +7,7 @@ import { img } from '../content'
 import { post } from '../lib/api'
 import { cx } from '../lib/cx'
 import { useFocusTrap } from '../lib/focus'
-import { apiError, useContent, useLang } from '../lib/i18n'
+import { apiError, isRtl, useContent, useLang } from '../lib/i18n'
 import { useStore } from '../lib/store'
 import { Logo } from './Brand'
 import { Button, IconButton, QtyStepper } from './ui'
@@ -45,6 +45,8 @@ export function LanguageSwitch({ dark }: { dark?: boolean }) {
   const options = [
     { id: 'en' as const, label: 'EN', aria: ui.languageEn },
     { id: 'fa' as const, label: 'فا', aria: ui.languageFa },
+    { id: 'ar' as const, label: 'عر', aria: ui.languageAr },
+    { id: 'fr' as const, label: 'FR', aria: ui.languageFr },
   ]
   return (
     <div role="group" aria-label={ui.language} className="flex items-center gap-1">
@@ -58,7 +60,7 @@ export function LanguageSwitch({ dark }: { dark?: boolean }) {
             aria-label={o.aria}
             onClick={() => setLang(o.id)}
             className={cx(
-              'grid h-10 min-w-10 place-items-center rounded-full px-2.5 text-[12px] font-bold transition-colors duration-200 md:h-8',
+              'grid h-9 min-w-8 place-items-center rounded-full px-2 text-[11px] font-bold transition-colors duration-200 md:h-8 md:min-w-8',
               active ? 'bg-wine text-on-dark' : dark ? 'border-[1.5px] border-on-dark/60 text-on-dark hover:border-on-dark' : 'border-[1.5px] border-wine/70 text-wine hover:border-wine',
             )}
           >
@@ -172,7 +174,7 @@ export function BagDrawer() {
   const { lang } = useLang()
   const ref = useFocusTrap<HTMLDivElement>(bagOpen, () => setBagOpen(false))
   const left = bagCopy.freeOver - (summary.subtotal - summary.discount)
-  const off = lang === 'fa' ? '-100%' : '100%'
+  const off = isRtl(lang) ? '-100%' : '100%'
   return (
     <AnimatePresence>
       {bagOpen && (

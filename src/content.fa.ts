@@ -523,6 +523,8 @@ export const contentFa: Content = {
     language: 'زبان',
     languageEn: 'English',
     languageFa: 'فارسی',
+    languageAr: 'العربية',
+    languageFr: 'Français',
     featuredJars: 'شیشه‌های ویژه',
     showing: (name: string, kind: string, i: number, n: number) => `${name}، ${kind}. ${i} از ${n}.`,
     viewProduct: 'دیدن محصول',

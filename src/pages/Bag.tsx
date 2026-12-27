@@ -292,7 +292,7 @@ function OrderHistory() {
             <Link to={`/order/${o.reference}`} className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-3 hover:text-flame-text">
               <span className="font-semibold text-wine">{o.reference}</span>
               <span className="text-[14px] text-muted">
-                {new Date(o.createdAt).toLocaleDateString(lang === 'fa' ? 'fa-IR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {ui.itemsCount(o.items.reduce((n, i) => n + i.qty, 0))} · {format(o.total)}
+                {new Date(o.createdAt).toLocaleDateString({ en: 'en-GB', fa: 'fa-IR', ar: 'ar-EG', fr: 'fr-FR' }[lang], { day: 'numeric', month: 'short', year: 'numeric' })} · {ui.itemsCount(o.items.reduce((n, i) => n + i.qty, 0))} · {format(o.total)}
               </span>
             </Link>
           </li>

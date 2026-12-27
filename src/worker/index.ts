@@ -2,7 +2,9 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 
 import { bag, products } from '../content'
+import { contentAr } from '../content.ar'
 import { contentFa } from '../content.fa'
+import { contentFr } from '../content.fr'
 import { PROMOS, resolve, totals, type Line } from '../lib/pricing'
 
 // The Worker in front of the shop. Stock, promo codes, orders and the
@@ -14,7 +16,7 @@ const app = new Hono<{ Bindings: Env }>()
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 // The bag page sends country names in the active language.
-const COUNTRIES = new Set([...bag.countries, ...contentFa.bag.countries])
+const COUNTRIES = new Set([...bag.countries, ...contentFa.bag.countries, ...contentAr.bag.countries, ...contentFr.bag.countries])
 type Body = Record<string, unknown>
 const read = async (req: Request): Promise<Body> => {
   try {
