@@ -12,7 +12,7 @@ import { useStore } from '../lib/store'
 import { Logo } from './Brand'
 import { Button, IconButton, QtyStepper } from './ui'
 
-export function CurrencySwitch({ dark }: { dark?: boolean }) {
+export function CurrencySwitch() {
   const { currency, setCurrency } = useStore()
   const { currencies, ui } = useContent()
   return (
@@ -28,7 +28,7 @@ export function CurrencySwitch({ dark }: { dark?: boolean }) {
             onClick={() => setCurrency(c.id)}
             className={cx(
               'grid size-10 place-items-center rounded-full text-[12px] font-bold transition-colors duration-200 md:size-8',
-              active ? 'bg-flame-ink text-white' : dark ? 'border-[1.5px] border-on-dark/60 text-on-dark hover:border-on-dark' : 'border-[1.5px] border-wine/70 text-wine hover:border-wine',
+              active ? 'bg-flame-ink text-white' : 'border-[1.5px] border-wine/70 text-wine hover:border-wine',
             )}
           >
             <span className="text-[12px] font-bold tabular-nums">{c.symbol}</span>
@@ -93,7 +93,6 @@ export function Header({ overlay }: { overlay?: boolean }) {
     <header className={cx('z-30 w-full', overlay ? 'absolute inset-x-0 top-0' : 'relative bg-cream')}>
       <div className="mx-auto grid grid-cols-[1fr_auto_1fr] items-start px-4 pt-5 md:px-[34px] md:pt-[30px]">
         <div className="flex items-center gap-1.5">
-          <CurrencySwitch />
           <LanguageSwitch />
         </div>
         <Link to="/" className="rounded-field">
@@ -131,7 +130,6 @@ export function MenuOverlay() {
           <div className="mx-auto flex min-h-full max-w-[1440px] flex-col px-4 py-5 md:px-[34px] md:py-[30px]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <CurrencySwitch dark />
                 <LanguageSwitch dark />
               </div>
               <IconButton label={ui.closeMenu} tone="dark" size="md" data-autofocus onClick={() => setMenuOpen(false)}>
@@ -198,6 +196,10 @@ export function BagDrawer() {
               <IconButton label={ui.closeBag} tone="outline" size="md" data-autofocus onClick={() => setBagOpen(false)}>
                 <X className="size-5" aria-hidden />
               </IconButton>
+            </div>
+            <div className="flex items-center justify-between border-b border-line px-6 py-3">
+              <span className="text-[13px] font-semibold text-wine">{ui.currency}</span>
+              <CurrencySwitch />
             </div>
             {summary.items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
