@@ -31,7 +31,7 @@ export function CurrencySwitch({ dark }: { dark?: boolean }) {
               active ? 'bg-flame-ink text-white' : dark ? 'border-[1.5px] border-on-dark/60 text-on-dark hover:border-on-dark' : 'border-[1.5px] border-wine/70 text-wine hover:border-wine',
             )}
           >
-            {c.symbol}
+            <span className="text-[12px] font-bold tabular-nums">{c.symbol}</span>
           </button>
         )
       })}
