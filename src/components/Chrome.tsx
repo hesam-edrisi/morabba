@@ -72,11 +72,11 @@ export function LanguageSwitch({ dark }: { dark?: boolean }) {
   )
 }
 
-function BagButton() {
+function BagButton({ className }: { className?: string }) {
   const { summary, setBagOpen } = useStore()
   const { ui } = useContent()
   return (
-    <IconButton label={ui.openBag(summary.count)} onClick={() => setBagOpen(true)}>
+    <IconButton label={ui.openBag(summary.count)} onClick={() => setBagOpen(true)} className={className}>
       {summary.count > 0 ? (
         <span className="text-[12px] font-bold tabular-nums">{summary.count}</span>
       ) : (
@@ -91,18 +91,18 @@ export function Header({ overlay }: { overlay?: boolean }) {
   const { ui } = useContent()
   return (
     <header className={cx('z-30 w-full', overlay ? 'absolute inset-x-0 top-0' : 'relative bg-cream')}>
-      <div className="mx-auto grid grid-cols-[1fr_auto_1fr] items-start px-4 pt-5 md:px-[34px] md:pt-[30px]">
-        <div className="flex items-center gap-1.5">
+      <div className="mx-auto grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-3 px-4 pt-5 md:grid-cols-[1fr_auto_1fr] md:items-start md:gap-x-0 md:gap-y-0 md:px-[34px] md:pt-[30px]">
+        <div className="col-span-3 col-start-1 row-start-2 flex items-center justify-center gap-1.5 md:col-span-1 md:col-start-1 md:row-start-1 md:justify-start">
           <LanguageSwitch />
         </div>
-        <Link to="/" className="rounded-field">
+        <Link to="/" className="col-start-2 row-start-1 justify-self-center rounded-field">
           <Logo />
         </Link>
-        <div className="flex items-center justify-end gap-2">
-          <Button variant="outline" size="sm" className="!tracking-[0.06em] rtl:!tracking-normal" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+        <div className="contents md:col-start-3 md:row-start-1 md:flex md:items-center md:justify-end md:gap-2">
+          <Button variant="outline" size="sm" className="col-start-1 row-start-1 justify-self-start !tracking-[0.06em] rtl:!tracking-normal md:justify-self-auto" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
             {ui.menu}
           </Button>
-          <BagButton />
+          <BagButton className="col-start-3 row-start-1 justify-self-end md:justify-self-auto" />
         </div>
       </div>
     </header>
